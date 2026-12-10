@@ -12,32 +12,41 @@
     .font-kop { font-family: Arial, Helvetica, sans-serif; }
     @media print {
       @page {
-        size: 215mm 330mm; /* Ukuran Kertas F4 / Folio */
-        margin: 0mm;
+        size: auto;
+        margin: 8mm 12mm;
       }
       html, body {
-        width: 215mm;
-        height: 330mm;
-        margin: 0;
-        padding: 0;
-        background: #ffffff;
+        width: 100%;
+        height: auto;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
       }
-      body * { visibility: hidden; }
-      #print-area, #print-area * { visibility: visible; }
+      nav, #api-alert, #loader, .no-print {
+        display: none !important;
+      }
+      main {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #view-raport {
+        margin: 0 !important;
+        padding: 0 !important;
+      }
       #print-area {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 215mm;
-        max-width: 215mm;
-        padding: 12mm 15mm;
-        margin: 0;
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+        height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
         border: none !important;
         box-shadow: none !important;
-        page-break-after: avoid;
-        page-break-inside: avoid;
+        zoom: 0.94;
       }
-      .no-print { display: none !important; }
     }
   </style>
 </head>
@@ -134,7 +143,7 @@
           </div>
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
             <span class="inline-block px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 font-bold text-xs mb-2">3. Cetak Raport by Nama</span>
-            <p class="text-slate-600">Cari nama siswa pada tab Cetak Raport, pratinjau deskripsi otomatis sesuai rubrik, lalu cetak atau simpan sebagai PDF ukuran F4.</p>
+            <p class="text-slate-600">Cari nama siswa pada tab Cetak Raport, pratinjau deskripsi otomatis sesuai rubrik, lalu cetak atau simpan sebagai PDF 1 lembar penuh.</p>
           </div>
         </div>
       </div>
@@ -313,11 +322,11 @@
           </div>
         </div>
         <button onclick="window.print()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow flex items-center gap-2">
-          🖨️ Cetak / Simpan PDF (F4)
+          🖨️ Cetak / Simpan PDF (1 Lembar)
         </button>
       </div>
 
-      <!-- KERTAS RAPORT F4 (215mm x 330mm) -->
+      <!-- KERTAS RAPORT -->
       <div id="print-area" class="bg-white w-full max-w-[215mm] mx-auto p-6 md:px-10 md:py-8 rounded-2xl border border-slate-200 shadow-sm text-slate-900">
         <div id="raport-content">
           <div class="text-center py-16 text-slate-400">
@@ -335,7 +344,6 @@
     let students = [];
     let references = {};
 
-    // Ganti URL di bawah ini dengan link gambar logo Anda (Google Drive public / GitHub / lokal folder)
     const LOGO_BANYUWANGI = "logo-banyuwangi.png";
     const LOGO_SEKOLAH = "logo-sekolah.png";
 
@@ -727,276 +735,182 @@
 
       container.innerHTML = `
         <div class="font-kop text-black">
-          <!-- KOP RAPORT (LOGO RAPAT DENGAN TEKS TENGAH) -->
-          <div class="border-b-[3px] border-black pb-2 mb-2.5">
-            <div class="flex items-center justify-center gap-3 md:gap-5 px-1">
-              <div class="w-16 md:w-[74px] shrink-0 flex justify-center">
-                <img src="${LOGO_BANYUWANGI}" alt="Logo Banyuwangi" class="h-16 md:h-[74px] w-auto object-contain" onerror="this.style.visibility='hidden'">
+          <!-- KOP RAPORT -->
+          <div class="border-b-[3px] border-black pb-2.5 mb-3">
+            <div class="flex items-center justify-center gap-4 px-2">
+              <div class="w-[68px] shrink-0 flex justify-center">
+                <img src="${LOGO_BANYUWANGI}" alt="Logo Banyuwangi" class="h-[68px] w-auto object-contain" onerror="this.style.visibility='hidden'">
               </div>
               <div class="text-center text-black leading-tight">
-                <p class="text-[13px] md:text-[14px] font-bold uppercase tracking-wide">
+                <p class="text-[13px] font-bold uppercase tracking-wide">
                   PEMERINTAH KABUPATEN BANYUWANGI
                 </p>
-                <h2 class="text-[15px] md:text-[18px] font-extrabold uppercase tracking-tight leading-tight mt-0.5">
+                <h2 class="text-[17px] font-extrabold uppercase tracking-tight leading-tight mt-0.5">
                   SMP NEGERI MANBAUL FALAH SINGOJURUH
                 </h2>
-                <p class="text-[10.5px] md:text-[11.5px] mt-0.5">
+                <p class="text-[11px] mt-0.5">
                   Jl. KH. Rofi’i Ma’shum No. 25 Kemiri – Singojuruh
                 </p>
-                <p class="text-[10.5px] md:text-[11.5px]">
+                <p class="text-[11px]">
                   NPSN : 20525685 &nbsp;&nbsp;NSS : 201052514181
                 </p>
-                <p class="text-[10.5px] md:text-[11.5px]">
+                <p class="text-[11px]">
                   e-mail : smpmanbaulfalah@gmail.com
                 </p>
               </div>
-              <div class="w-16 md:w-[74px] shrink-0 flex justify-center">
-                <img src="${LOGO_SEKOLAH}" alt="Logo Sekolah" class="h-16 md:h-[74px] w-auto object-contain" onerror="this.style.visibility='hidden'">
+              <div class="w-[68px] shrink-0 flex justify-center">
+                <img src="${LOGO_SEKOLAH}" alt="Logo Sekolah" class="h-[68px] w-auto object-contain" onerror="this.style.visibility='hidden'">
               </div>
             </div>
           </div>
 
           <!-- JUDUL LAPORAN -->
-          <div class="text-center mb-2.5">
-            <h3 class="text-[11.5px] md:text-[12.5px] font-bold uppercase leading-snug">
+          <div class="text-center mb-3">
+            <h3 class="text-[12.5px] font-bold uppercase leading-snug">
               LAPORAN HASIL BELAJAR SISWA PROGRAM KOKURIKULER SEMESTER ${String(s.semester || "GANJIL").toUpperCase()}<br>
               TAHUN PELAJARAN ${s.tapel}
             </h3>
           </div>
 
           <!-- TABEL IDENTITAS SISWA -->
-          <table class="w-full border-collapse border border-black text-[10.5px] mb-2.5 text-center">
+          <table class="w-full border-collapse border border-black text-[10.5px] mb-3 text-center">
             <thead>
               <tr class="bg-slate-200 font-bold">
-                <th class="border border-black py-1 px-1.5 w-9">No</th>
-                <th class="border border-black py-1 px-2 text-left">Nama Lengkap Siswa</th>
-                <th class="border border-black py-1 px-2 w-12">L/P</th>
-                <th class="border border-black py-1 px-2 w-40">No. Induk Siswa (NIS)</th>
-                <th class="border border-black py-1 px-2 w-20">Kelas</th>
+                <th class="border border-black py-1.5 px-2 w-10">No</th>
+                <th class="border border-black py-1.5 px-2.5 text-left">Nama Lengkap Siswa</th>
+                <th class="border border-black py-1.5 px-2 w-14">L/P</th>
+                <th class="border border-black py-1.5 px-2 w-44">No. Induk Siswa (NIS)</th>
+                <th class="border border-black py-1.5 px-2 w-24">Kelas</th>
               </tr>
             </thead>
             <tbody>
               <tr class="font-semibold">
-                <td class="border border-black py-1 px-1.5">${noUrutKelas || 1}</td>
-                <td class="border border-black py-1 px-2 text-left uppercase">${s.nama}</td>
-                <td class="border border-black py-1 px-2">${s.jk}</td>
-                <td class="border border-black py-1 px-2">${s.nis || "-"}</td>
-                <td class="border border-black py-1 px-2">${s.kelas}</td>
+                <td class="border border-black py-1.5 px-2">${noUrutKelas || 1}</td>
+                <td class="border border-black py-1.5 px-2.5 text-left uppercase">${s.nama}</td>
+                <td class="border border-black py-1.5 px-2">${s.jk}</td>
+                <td class="border border-black py-1.5 px-2">${s.nis || "-"}</td>
+                <td class="border border-black py-1.5 px-2">${s.kelas}</td>
               </tr>
             </tbody>
           </table>
 
           <!-- TABEL CAPAIAN PROGRAM KOKURIKULER -->
-          <table class="w-full border-collapse border border-black text-[10.5px] mb-2.5">
+          <table class="w-full border-collapse border border-black text-[10.5px] mb-4">
             <thead>
               <tr class="bg-slate-200 font-bold text-center">
-                <th rowspan="2" class="border border-black py-1 px-1.5 w-9">No</th>
-                <th rowspan="2" class="border border-black py-1 px-2 w-48">Aspek / Kegiatan Kokurikuler</th>
-                <th rowspan="2" class="border border-black py-1 px-1.5 w-14">Target</th>
-                <th colspan="2" class="border border-black py-0.5 px-1.5">Capaian</th>
-                <th rowspan="2" class="border border-black py-1 px-2">Deskripsi Kemajuan Belajar</th>
+                <th rowspan="2" class="border border-black py-1.5 px-1.5 w-10">No</th>
+                <th rowspan="2" class="border border-black py-1.5 px-2 w-48">Aspek / Kegiatan Kokurikuler</th>
+                <th rowspan="2" class="border border-black py-1.5 px-1.5 w-14">Target</th>
+                <th colspan="2" class="border border-black py-1 px-1.5">Capaian</th>
+                <th rowspan="2" class="border border-black py-1.5 px-2">Deskripsi Kemajuan Belajar</th>
               </tr>
               <tr class="bg-slate-200 font-bold text-center">
-                <th class="border border-black py-0.5 px-1 w-12">Kode</th>
-                <th class="border border-black py-0.5 px-1.5 w-32">Predikat</th>
+                <th class="border border-black py-1 px-1 w-12">Kode</th>
+                <th class="border border-black py-1 px-1.5 w-32">Predikat</th>
               </tr>
             </thead>
             <tbody>
               <!-- Subheader Keagamaan -->
               <tr class="bg-slate-100 font-bold">
-                <td class="border border-black py-0.5 px-1.5"></td>
-                <td colspan="5" class="border border-black py-0.5 px-2 uppercase">KOKURIKULER KEAGAMAAN</td>
+                <td class="border border-black py-1 px-1.5"></td>
+                <td colspan="5" class="border border-black py-1 px-2 uppercase">KOKURIKULER KEAGAMAAN</td>
               </tr>
               <tr>
-                <td class="border border-black py-1 px-1.5 text-center">1.</td>
-                <td class="border border-black py-1 px-2">Pembiasaan Sholat Dhuha & Dhuhur Berjamaah</td>
-                <td class="border border-black py-1 px-1.5 text-center">SB</td>
-                <td class="border border-black py-1 px-1 text-center font-bold">${getPredikatCode(s.ck1)}</td>
-                <td class="border border-black py-1 px-1.5 text-center">${s.ck1 || "-"}</td>
-                <td class="border border-black py-1 px-2 leading-tight">${generateNarasi(s.ck1, cp1Text)}</td>
+                <td class="border border-black py-2 px-1.5 text-center">1.</td>
+                <td class="border border-black py-2 px-2">Pembiasaan Sholat Dhuha & Dhuhur Berjamaah</td>
+                <td class="border border-black py-2 px-1.5 text-center">SB</td>
+                <td class="border border-black py-2 px-1 text-center font-bold">${getPredikatCode(s.ck1)}</td>
+                <td class="border border-black py-2 px-1.5 text-center">${s.ck1 || "-"}</td>
+                <td class="border border-black py-2 px-2 leading-snug">${generateNarasi(s.ck1, cp1Text)}</td>
               </tr>
               <tr>
-                <td class="border border-black py-1 px-1.5 text-center">2.</td>
-                <td class="border border-black py-1 px-2">Membaca Surat-Surat Pilihan & Nadhoman</td>
-                <td class="border border-black py-1 px-1.5 text-center">SB</td>
-                <td class="border border-black py-1 px-1 text-center font-bold">${getPredikatCode(s.ck2)}</td>
-                <td class="border border-black py-1 px-1.5 text-center">${s.ck2 || "-"}</td>
-                <td class="border border-black py-1 px-2 leading-tight">${generateNarasi(s.ck2, cp2Text)}</td>
+                <td class="border border-black py-2 px-1.5 text-center">2.</td>
+                <td class="border border-black py-2 px-2">Membaca Surat-Surat Pilihan & Nadhoman</td>
+                <td class="border border-black py-2 px-1.5 text-center">SB</td>
+                <td class="border border-black py-2 px-1 text-center font-bold">${getPredikatCode(s.ck2)}</td>
+                <td class="border border-black py-2 px-1.5 text-center">${s.ck2 || "-"}</td>
+                <td class="border border-black py-2 px-2 leading-snug">${generateNarasi(s.ck2, cp2Text)}</td>
               </tr>
               <tr>
-                <td class="border border-black py-1 px-1.5 text-center">3.</td>
-                <td class="border border-black py-1 px-2">Tilawah / Membaca Al-Qur'an</td>
-                <td class="border border-black py-1 px-1.5 text-center">SB</td>
-                <td class="border border-black py-1 px-1 text-center font-bold">${getPredikatCode(s.ck3)}</td>
-                <td class="border border-black py-1 px-1.5 text-center">${s.ck3 || "-"}</td>
-                <td class="border border-black py-1 px-2 leading-tight">${generateNarasi(s.ck3, cp3Text, ekstraQuran)}</td>
+                <td class="border border-black py-2 px-1.5 text-center">3.</td>
+                <td class="border border-black py-2 px-2">Tilawah / Membaca Al-Qur'an</td>
+                <td class="border border-black py-2 px-1.5 text-center">SB</td>
+                <td class="border border-black py-2 px-1 text-center font-bold">${getPredikatCode(s.ck3)}</td>
+                <td class="border border-black py-2 px-1.5 text-center">${s.ck3 || "-"}</td>
+                <td class="border border-black py-2 px-2 leading-snug">${generateNarasi(s.ck3, cp3Text, ekstraQuran)}</td>
               </tr>
               <tr>
-                <td class="border border-black py-1 px-1.5 text-center">4.</td>
-                <td class="border border-black py-1 px-2">Tutor Sebaya / Bacaan Iqro</td>
-                <td class="border border-black py-1 px-1.5 text-center">SB</td>
-                <td class="border border-black py-1 px-1 text-center font-bold">${getPredikatCode(s.ck4)}</td>
-                <td class="border border-black py-1 px-1.5 text-center">${s.ck4 || "-"}</td>
-                <td class="border border-black py-1 px-2 leading-tight">${generateNarasi(s.ck4, cp4Text)}</td>
+                <td class="border border-black py-2 px-1.5 text-center">4.</td>
+                <td class="border border-black py-2 px-2">Tutor Sebaya / Bacaan Iqro</td>
+                <td class="border border-black py-2 px-1.5 text-center">SB</td>
+                <td class="border border-black py-2 px-1 text-center font-bold">${getPredikatCode(s.ck4)}</td>
+                <td class="border border-black py-2 px-1.5 text-center">${s.ck4 || "-"}</td>
+                <td class="border border-black py-2 px-2 leading-snug">${generateNarasi(s.ck4, cp4Text)}</td>
               </tr>
 
               <!-- Subheader Literasi & Numerasi -->
               <tr class="bg-slate-100 font-bold">
-                <td class="border border-black py-0.5 px-1.5"></td>
-                <td colspan="5" class="border border-black py-0.5 px-2 uppercase">LITERASI & NUMERASI</td>
+                <td class="border border-black py-1 px-1.5"></td>
+                <td colspan="5" class="border border-black py-1 px-2 uppercase">LITERASI & NUMERASI</td>
               </tr>
               <tr>
-                <td class="border border-black py-1 px-1.5 text-center">1.</td>
-                <td class="border border-black py-1 px-2">Penguatan Literasi & Numerasi</td>
-                <td class="border border-black py-1 px-1.5 text-center">SB</td>
-                <td class="border border-black py-1 px-1 text-center font-bold">${getPredikatCode(s.litnum)}</td>
-                <td class="border border-black py-1 px-1.5 text-center">${s.litnum || "-"}</td>
-                <td class="border border-black py-1 px-2 leading-tight">${generateNarasi(s.litnum, litText)}</td>
+                <td class="border border-black py-2 px-1.5 text-center">1.</td>
+                <td class="border border-black py-2 px-2">Penguatan Literasi & Numerasi</td>
+                <td class="border border-black py-2 px-1.5 text-center">SB</td>
+                <td class="border border-black py-2 px-1 text-center font-bold">${getPredikatCode(s.litnum)}</td>
+                <td class="border border-black py-2 px-1.5 text-center">${s.litnum || "-"}</td>
+                <td class="border border-black py-2 px-2 leading-snug">${generateNarasi(s.litnum, litText)}</td>
               </tr>
 
               <!-- Baris Rekap Capaian Qur'an -->
               <tr class="font-bold">
-                <td class="border border-black py-1 px-1.5"></td>
-                <td colspan="2" class="border border-black py-1 px-2">Capaian Khatam Al-Qur'an</td>
-                <td colspan="3" class="border border-black py-1 px-2">${s.khatam ? s.khatam + " Kali Khatam" : "-"}</td>
+                <td class="border border-black py-1.5 px-1.5"></td>
+                <td colspan="2" class="border border-black py-1.5 px-2">Capaian Khatam Al-Qur'an</td>
+                <td colspan="3" class="border border-black py-1.5 px-2">${s.khatam ? s.khatam + " Kali Khatam" : "-"}</td>
               </tr>
               <tr class="font-bold">
-                <td class="border border-black py-1 px-1.5"></td>
-                <td colspan="2" class="border border-black py-1 px-2">Capaian Bacaan Juz</td>
-                <td colspan="3" class="border border-black py-1 px-2">${s.juz ? "Juz " + s.juz : "-"}</td>
+                <td class="border border-black py-1.5 px-1.5"></td>
+                <td colspan="2" class="border border-black py-1.5 px-2">Capaian Bacaan Juz</td>
+                <td colspan="3" class="border border-black py-1.5 px-2">${s.juz ? "Juz " + s.juz : "-"}</td>
               </tr>
               <tr class="font-bold">
-                <td class="border border-black py-1 px-1.5"></td>
-                <td colspan="2" class="border border-black py-1 px-2">Keterangan Predikat :</td>
-                <td colspan="3" class="border border-black py-1 px-2 font-normal">
+                <td class="border border-black py-1.5 px-1.5"></td>
+                <td colspan="2" class="border border-black py-1.5 px-2">Keterangan Predikat :</td>
+                <td colspan="3" class="border border-black py-1.5 px-2 font-normal">
                   <strong>BB</strong> = Belum Berkembang &nbsp;|&nbsp; <strong>SB</strong> = Sudah Berkembang &nbsp;|&nbsp; <strong>BSB</strong> = Berkembang Sangat Baik
                 </td>
               </tr>
             </tbody>
           </table>
 
-          <!-- TABEL KEGIATAN PENGEMBANGAN DIRI -->
-          <table class="w-full border-collapse border border-black text-[10.5px] mb-2.5">
-            <thead>
-              <tr class="bg-slate-200 font-bold text-center">
-                <th class="border border-black py-1 px-2 w-60">Kegiatan Pengembangan Diri</th>
-                <th class="border border-black py-1 px-2 w-20">Nilai</th>
-                <th class="border border-black py-1 px-2">Keterangan</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="border border-black py-0.5 px-2">1. ${s.ekskul1 || "-"}</td>
-                <td class="border border-black py-0.5 px-2 text-center">${s.nilai_ekskul1 || "-"}</td>
-                <td class="border border-black py-0.5 px-2">${s.ket_ekskul1 || ""}</td>
-              </tr>
-              <tr>
-                <td class="border border-black py-0.5 px-2">2. ${s.ekskul2 || "-"}</td>
-                <td class="border border-black py-0.5 px-2 text-center">${s.nilai_ekskul2 || "-"}</td>
-                <td class="border border-black py-0.5 px-2">${s.ket_ekskul2 || ""}</td>
-              </tr>
-              <tr>
-                <td class="border border-black py-0.5 px-2">3. ${s.ekskul3 || "-"}</td>
-                <td class="border border-black py-0.5 px-2 text-center">${s.nilai_ekskul3 || "-"}</td>
-                <td class="border border-black py-0.5 px-2">${s.ket_ekskul3 || ""}</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <!-- TABEL ASPEK PERILAKU & KETERANGAN ABSENSI (BERDAMPINGAN) -->
-          <div class="grid grid-cols-12 gap-2 mb-3 text-[10.5px]">
-            <!-- Kiri: Aspek Perilaku dan Kepribadian -->
-            <div class="col-span-6">
-              <table class="w-full border-collapse border border-black">
-                <thead>
-                  <tr class="bg-slate-200 font-bold text-center">
-                    <th class="border border-black py-1 px-2">Aspek Perilaku dan Kepribadian</th>
-                    <th class="border border-black py-1 px-2 w-18">Nilai</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="border border-black py-0.5 px-2">1. Akhlak</td>
-                    <td class="border border-black py-0.5 px-2 text-center">${s.akhlak || "Baik"}</td>
-                  </tr>
-                  <tr>
-                    <td class="border border-black py-0.5 px-2">2. Kerajinan</td>
-                    <td class="border border-black py-0.5 px-2 text-center">${s.kerajinan || "Baik"}</td>
-                  </tr>
-                  <tr>
-                    <td class="border border-black py-0.5 px-2">3. Kedisiplinan</td>
-                    <td class="border border-black py-0.5 px-2 text-center">${s.kedisiplinan || "Baik"}</td>
-                  </tr>
-                  <tr>
-                    <td class="border border-black py-0.5 px-2">4. Kebersihan dan Kerapian</td>
-                    <td class="border border-black py-0.5 px-2 text-center">${s.kebersihan || "Baik"}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <!-- Kanan: Keterangan Absensi -->
-            <div class="col-span-6">
-              <table class="w-full border-collapse border border-black">
-                <thead>
-                  <tr class="bg-slate-200 font-bold text-center">
-                    <th class="border border-black py-1 px-2">Keterangan Absensi</th>
-                    <th class="border border-black py-1 px-2 w-24">Jumlah Hari</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="border border-black py-0.5 px-2">1. Sakit</td>
-                    <td class="border border-black py-0.5 px-2 text-center">${s.sakit || "-"}</td>
-                  </tr>
-                  <tr>
-                    <td class="border border-black py-0.5 px-2">2. Izin</td>
-                    <td class="border border-black py-0.5 px-2 text-center">${s.izin || "-"}</td>
-                  </tr>
-                  <tr>
-                    <td class="border border-black py-0.5 px-2">3. Tanpa Keterangan</td>
-                    <td class="border border-black py-0.5 px-2 text-center">${s.alpa || "-"}</td>
-                  </tr>
-                  <tr class="font-bold">
-                    <td class="border border-black py-0.5 px-2 text-center">Jumlah</td>
-                    <td class="border border-black py-0.5 px-2 text-center">${(Number(s.sakit || 0) + Number(s.izin || 0) + Number(s.alpa || 0))}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
           <!-- PENETAPAN & TANDA TANGAN -->
-          <div class="grid grid-cols-3 gap-3 text-[10.5px] mt-2">
+          <div class="grid grid-cols-3 gap-4 text-[10.5px] mt-4">
             <!-- Kolom 1: Orang Tua / Wali -->
-            <div class="text-center pt-8">
+            <div class="text-center pt-5">
               <p>Orang Tua/Wali,</p>
-              <div class="h-12"></div>
+              <div class="h-14"></div>
               <p class="font-bold underline">( .................................... )</p>
             </div>
 
             <!-- Kolom 2: Wali Kelas -->
-            <div class="text-center pt-8">
+            <div class="text-center pt-5">
               <p>Wali Kelas,</p>
-              <div class="h-12"></div>
+              <div class="h-14"></div>
               <p class="font-bold underline">${s.wali_kelas || "...................................."}</p>
               <p>${nipWalas}</p>
             </div>
 
             <!-- Kolom 3: Ditetapkan di & Kepala Sekolah -->
             <div>
-              <div class="text-left mb-2 leading-tight">
+              <div class="text-center mb-1 leading-tight">
                 <p>Ditetapkan di : ${tglRaport}</p>
                 ${isGenap ? `
-                  <p>Berdasarkan hasil seluruh penilaian dinyatakan :</p>
-                  <p class="font-bold">Naik / <span class="line-through">Tidak Naik</span> ke kelas ${nextKelas}</p>
-                ` : `
-                  <p>Catatan Wali Kelas : Tetap tingkatkan prestasi dan pembiasaan ibadah.</p>
-                `}
+                  <p>Dinyatakan : <strong>Naik / <span class="line-through">Tidak Naik</span> ke kelas ${nextKelas}</strong></p>
+                ` : ``}
               </div>
               <div class="text-center">
                 <p>Kepala Sekolah,</p>
-                <div class="h-11"></div>
+                <div class="h-14"></div>
                 <p class="font-bold underline">${kepsek}</p>
                 <p>${nipKepsek}</p>
               </div>
