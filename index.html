@@ -80,7 +80,7 @@
               e-Raport Kokurikuler & Madin
             </h1>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
-              v2.4
+              v2.5
             </span>
           </div>
           <p class="text-xs font-medium text-slate-500">SMP Negeri Manba'ul Falah Singojuruh</p>
@@ -396,7 +396,7 @@
             <h3 class="font-bold text-slate-900 text-lg">
               Mata Pelajaran / CK Madin Kelas <span id="label-madin-jenjang-title">7</span> (CK1 – Seterusnya)
             </h3>
-            <p class="text-xs text-slate-500">Atur mata pelajaran/CK Madin untuk jenjang ini lalu klik <strong>Simpan Struktur CK</strong>. Pada cetakan raport otomatis tampil maksimal 3 mata pelajaran pertama.</p>
+            <p class="text-xs text-slate-500">Atur mata pelajaran/CK Madin untuk jenjang ini lalu klik <strong>Simpan Struktur CK</strong>. Jika diisi nilai angka (misal 80–90), target di raport otomatis menjadi <strong>75</strong> dan predikat otomatis menyesuaikan.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="addMadinCK()" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-xs transition">
@@ -470,6 +470,9 @@
     let API_URL = localStorage.getItem("ERAPORT_API_URL") || "https://script.google.com/macros/s/AKfycbzOflUXSs-oNaCcSQebAiT2jnyDoYxZPqDyd58Umqc_lC-QyXFKir8Lp28tWCJltdaC/exec";
     let students = [];
     let references = {};
+
+    // Target KKM/KKTP jika nilai Madin diisi dalam bentuk angka
+    const TARGET_NILAI_ANGKA = "75";
 
     // Struktur CK Madin terpisah untuk masing-masing jenjang 7, 8, dan 9 (Maksimal 3 mapel dicetak di raport)
     let madinCKByJenjang = {
@@ -948,7 +951,7 @@
             if (mode === "manual") {
               return `
                 <td class="p-2.5">
-                  <input type="text" data-id="${s.id}" data-ck="${kode}" value="${curVal}" placeholder="Isi nilai / predikat..." class="madin-nilai-input w-full px-3 py-1.5 border border-slate-200 rounded-xl bg-slate-50/60 focus:bg-white text-xs font-medium focus:ring-2 focus:ring-teal-500 outline-none">
+                  <input type="text" data-id="${s.id}" data-ck="${kode}" value="${curVal}" placeholder="Isi nilai angka (misal 85)..." class="madin-nilai-input w-full px-3 py-1.5 border border-slate-200 rounded-xl bg-slate-50/60 focus:bg-white text-xs font-medium focus:ring-2 focus:ring-teal-500 outline-none">
                 </td>
               `;
             }
@@ -1039,6 +1042,7 @@
       }
     }
 
+    // Narasi standar untuk Kokurikuler Keagamaan
     function generateNarasi(predikat, materi, ekstra = "") {
       if (!predikat) return "-";
       const mapAwal = {
@@ -1048,6 +1052,58 @@
       };
       const awalan = mapAwal[predikat] || `Memperoleh capaian ${predikat} dalam`;
       return `${awalan} ${materi ? materi.toLowerCase() : "materi pembelajaran"}${ekstra}`;
+    }
+
+    // Konversi nilai Madin (baik angka bebas maupun pilihan predikat) menjadi Target, Kode, Predikat, dan Deskripsi "Siswa mampu..."
+    function resolveMadinResult(rawVal, materi) {
+      const valStr = String(rawVal || "").trim();
+      if (!valStr) {
+        return {
+          target: "SB",
+          kode: "-",
+          predikat: "-",
+          deskripsi: "-"
+        };
+      }
+
+      // Cek apakah nilai Madin berupa angka (misal 90, 80, 85, 75.5)
+      const isNumeric = !isNaN(Number(valStr));
+      let predikat = valStr;
+      let target = "SB";
+      let kode = getPredikatCode(valStr);
+
+      if (isNumeric) {
+        const num = Number(valStr);
+        target = TARGET_NILAI_ANGKA; // Target angka (75)
+        kode = valStr; // Menampilkan angka nilainya (misal 90, 80, 85)
+        if (num >= 86) {
+          predikat = "Berkembang Sangat Baik";
+        } else if (num >= 75) {
+          predikat = "Sudah Berkembang";
+        } else {
+          predikat = "Belum Berkembang";
+        }
+      }
+
+      const materiLower = materi ? materi.toLowerCase() : "materi pembelajaran.";
+      let deskripsi = "";
+
+      if (predikat === "Berkembang Sangat Baik") {
+        deskripsi = `Siswa mampu dengan sangat baik dan konsisten dalam ${materiLower}`;
+      } else if (predikat === "Sudah Berkembang") {
+        deskripsi = `Siswa mampu dengan baik dalam ${materiLower}`;
+      } else if (predikat === "Belum Berkembang") {
+        deskripsi = `Siswa mulai mengenal namun masih memerlukan bimbingan agar mampu dalam ${materiLower}`;
+      } else {
+        deskripsi = `Siswa mampu ${materiLower}`;
+      }
+
+      return {
+        target,
+        kode,
+        predikat,
+        deskripsi
+      };
     }
 
     function getPredikatCode(predikat) {
@@ -1087,8 +1143,8 @@
         ? ` (Capaian saat ini: ${s.khatam ? s.khatam + " kali khatam, " : ""}${s.juz ? "Juz " + s.juz : ""}).`
         : ".";
 
-      const kepsek = references.KEPSEK?.deskripsi || "Yuyun Sulistyowati, S.Pd";
-      const nipKepsek = references.NIP_KEPSEK?.deskripsi || "NIP. 196709081990032008";
+      const kepsek = references.KEPSEK?.deskripsi || "Jayusman, S.Pd";
+      const nipKepsek = references.NIP_KEPSEK?.deskripsi || "NIP. 197004032005011018";
       const tglRaport = references.TGL_RAPORT?.deskripsi || "Singojuruh, Desember 2026";
       const nipWalas = references.NIP_WALAS?.deskripsi || "NIP. -";
 
@@ -1103,8 +1159,13 @@
       const daftarCKJenjang = (madinCKByJenjang[jenjangSiswa] || []).slice(0, 3);
       const madinEntries = daftarCKJenjang.map((ck, idx) => {
         const kode = `MADIN${jenjangSiswa}_CK${idx + 1}`;
-        const val = (s.madin && s.madin[kode]) || "";
-        return { no: idx + 1, judul: ck.judul, deskripsi: ck.deskripsi, val };
+        const rawVal = (s.madin && s.madin[kode]) || "";
+        const resolved = resolveMadinResult(rawVal, ck.deskripsi || ck.judul);
+        return {
+          no: idx + 1,
+          judul: ck.judul,
+          ...resolved
+        };
       });
 
       const madinSectionHTML = madinEntries.length > 0 ? `
@@ -1116,10 +1177,10 @@
           <tr>
             <td class="border border-black py-1.5 px-1.5 text-center">${m.no}.</td>
             <td class="border border-black py-1.5 px-2">${m.judul}</td>
-            <td class="border border-black py-1.5 px-1.5 text-center">SB</td>
-            <td class="border border-black py-1.5 px-1 text-center font-bold">${getPredikatCode(m.val)}</td>
-            <td class="border border-black py-1.5 px-1.5 text-center">${m.val || "-"}</td>
-            <td class="border border-black py-1.5 px-2 leading-snug">${generateNarasi(m.val, m.deskripsi || m.judul)}</td>
+            <td class="border border-black py-1.5 px-1.5 text-center">${m.target}</td>
+            <td class="border border-black py-1.5 px-1 text-center font-bold">${m.kode}</td>
+            <td class="border border-black py-1.5 px-1.5 text-center">${m.predikat}</td>
+            <td class="border border-black py-1.5 px-2 leading-snug">${m.deskripsi}</td>
           </tr>
         `).join("")}
       ` : "";
@@ -1185,7 +1246,7 @@
             </tbody>
           </table>
 
-          <!-- TABEL CAPAIAN PROGRAM KOKURIKULER KEAGAMAAN & MADIN (TANPA LITERASI NUMERASI) -->
+          <!-- TABEL CAPAIAN PROGRAM KOKURIKULER KEAGAMAAN & MADIN -->
           <table class="w-full border-collapse border border-black text-[10px] mb-3">
             <thead>
               <tr class="bg-slate-200 font-bold text-center">
@@ -1196,8 +1257,8 @@
                 <th rowspan="2" class="border border-black py-1 px-2">Deskripsi Kemajuan Belajar</th>
               </tr>
               <tr class="bg-slate-200 font-bold text-center">
-                <th class="border border-black py-0.5 px-1 w-11">Kode</th>
-                <th class="border border-black py-0.5 px-1.5 w-30">Predikat</th>
+                <th class="border border-black py-0.5 px-1 w-12">Kode/Nilai</th>
+                <th class="border border-black py-0.5 px-1.5 w-32">Predikat</th>
               </tr>
             </thead>
             <tbody>
@@ -1254,7 +1315,7 @@
                 <td class="border border-black py-1 px-1.5"></td>
                 <td colspan="2" class="border border-black py-1 px-2">Keterangan Predikat :</td>
                 <td colspan="3" class="border border-black py-1 px-2 font-normal">
-                  <strong>BB</strong> = Belum Berkembang &nbsp;|&nbsp; <strong>SB</strong> = Sudah Berkembang &nbsp;|&nbsp; <strong>BSB</strong> = Berkembang Sangat Baik
+                  <strong>BB</strong> = Belum Berkembang (&lt;75) &nbsp;|&nbsp; <strong>SB</strong> = Sudah Berkembang (75–85) &nbsp;|&nbsp; <strong>BSB</strong> = Berkembang Sangat Baik (86–100)
                 </td>
               </tr>
             </tbody>
