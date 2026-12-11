@@ -27,7 +27,7 @@
     @media print {
       @page {
         size: auto;
-        margin: 6mm 11mm;
+        margin: 6mm 9mm;
       }
       html, body {
         width: 100%;
@@ -36,6 +36,8 @@
         padding: 0 !important;
         background: #ffffff !important;
         background-image: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
       nav, #api-alert, #loader, .no-print {
         display: none !important;
@@ -54,13 +56,28 @@
         position: static !important;
         width: 100% !important;
         max-width: 100% !important;
-        min-height: auto !important;
-        height: auto !important;
         padding: 0 !important;
         margin: 0 !important;
         border: none !important;
         box-shadow: none !important;
-        zoom: 0.87;
+        zoom: 0.90;
+      }
+      .raport-sheet {
+        width: 100% !important;
+        display: block !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        margin-bottom: 0 !important;
+        border-bottom: none !important;
+        padding-bottom: 0 !important;
+      }
+      .raport-sheet.page-break {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      table, tr, td, th {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
       }
     }
   </style>
@@ -80,7 +97,7 @@
               e-Raport Kokurikuler & Madin
             </h1>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
-              v2.7
+              v3.4
             </span>
           </div>
           <p class="text-xs font-medium text-slate-500">SMP Negeri Manba'ul Falah Singojuruh</p>
@@ -372,13 +389,6 @@
               <option value="ALL">Semua Kelas</option>
             </select>
           </div>
-          <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">3. Metode Input Nilai</label>
-            <select id="madin-input-mode" onchange="renderMadinTable()" class="px-3.5 py-2 border border-slate-200 rounded-xl text-sm font-semibold bg-slate-50">
-              <option value="predikat">Pilihan Predikat (BB / SB / BSB)</option>
-              <option value="manual">Input Manual Bebas (Angka / Teks)</option>
-            </select>
-          </div>
         </div>
 
         <button onclick="saveAllMadinNilai()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition">
@@ -411,7 +421,7 @@
         <div id="madin-ck-container" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
       </div>
 
-      <!-- Tabel Input Nilai Madin -->
+      <!-- Tabel Input Nilai Madin (Input Manual Bebas) -->
       <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse">
@@ -442,7 +452,7 @@
               <option value="ALL">Semua Kelas</option>
             </select>
           </div>
-          <div class="flex-1 min-w-[250px]">
+          <div class="flex-1 min-w-[230px]">
             <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">3. Pilih Nama Siswa</label>
             <select id="raport-select-siswa" onchange="renderRaportPreview()" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm font-bold bg-slate-50">
               <option value="">-- Pilih Nama Siswa --</option>
@@ -450,13 +460,26 @@
           </div>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="togglePengaturanRaport()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 px-4 py-2.5 rounded-xl font-semibold text-sm transition">
+          <button onclick="togglePengaturanRaport()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 px-3.5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition">
             ⚙️ Atur Kepsek & NIP
           </button>
-          <button onclick="window.print()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition">
-            🖨️ Cetak / Simpan PDF (1 Lembar)
+          <button onclick="printSingleRaport()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm shadow-sm transition">
+            🖨️ Cetak / PDF Siswa Ini
+          </button>
+          <button onclick="printAllClassRaport()" id="btn-print-all" class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-sm transition">
+            📚 Export PDF All Kelas (<span id="count-raport-kelas">0</span> Siswa)
           </button>
         </div>
+      </div>
+
+      <!-- Banner Info Mode Preview All Kelas -->
+      <div id="batch-banner" class="hidden bg-amber-50 border border-amber-300 text-amber-950 px-5 py-3 rounded-2xl flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="text-xs sm:text-sm">
+          <strong>Mode Export PDF Massal Aktif:</strong> Menampilkan semua <span id="batch-count-label" class="font-bold">0</span> raport siswa (<span id="batch-kelas-label" class="font-bold">-</span>), masing-masing 1 lembar penuh.
+        </div>
+        <button onclick="exitBatchMode()" class="px-3 py-1.5 bg-white border border-amber-300 hover:bg-amber-100 rounded-xl text-xs font-bold transition">
+          Kembali ke Tampilan 1 Siswa
+        </button>
       </div>
 
       <!-- Panel Pengaturan Kepala Sekolah, NIP & Tanggal Raport -->
@@ -490,7 +513,7 @@
         </div>
       </div>
 
-      <div id="print-area" class="bg-white w-full max-w-[215mm] mx-auto p-6 md:px-10 md:py-7 rounded-3xl border border-slate-200/90 shadow-md text-slate-900">
+      <div id="print-area" class="bg-white w-full max-w-[215mm] mx-auto p-6 md:px-10 md:py-8 rounded-3xl border border-slate-200/90 shadow-md text-slate-900">
         <div id="raport-content">
           <div class="text-center py-20 text-slate-400 flex flex-col items-center gap-3">
             <img src="logo-sekolah.png" alt="Logo Sekolah" class="w-16 h-16 object-contain opacity-40 grayscale">
@@ -504,11 +527,11 @@
 
   <script>
     // ==================== KONFIGURASI & STATE ====================
-    let API_URL = localStorage.getItem("ERAPORT_API_URL") || "https://script.google.com/macros/s/AKfycbylisyTVDhYX8noFKwjnYWl6YQTvFq3GAZhOj3-jPvtjy9FthaEeOv1WmfCGlWV6Wfk/exec";
+    let API_URL = localStorage.getItem("ERAPORT_API_URL") || "https://script.google.com/macros/s/AKfycbwGuaIe0OC6bUQdsuFcAgPqgcz6-lnGo1UZF8SnvTdMil6r-t1yqt8xx2VZoSIvrYza/exec";
     let students = [];
     let references = {};
+    let isBatchMode = false;
 
-    // Bahasa Arab wajib berada pada urutan ke-1 di semua jenjang (7, 8, 9), diikuti maksimal 3 mapel lainnya di raport
     const WAJIB_BAHASA_ARAB = {
       judul: "Bahasa Arab",
       deskripsi: "memahami kosakata dasar, kaidah bahasa, serta percakapan sederhana dalam bahasa Arab dengan baik.",
@@ -558,7 +581,6 @@
       }
     });
 
-    // Pastikan Bahasa Arab selalu ada sebagai mata pelajaran wajib di setiap jenjang
     function ensureBahasaArabWajib(jenjang) {
       const list = madinCKByJenjang[jenjang] || [];
       const arabIdx = list.findIndex(item =>
@@ -705,7 +727,11 @@
         tglRaport: document.getElementById("set-tgl-raport").value.trim()
       };
       localStorage.setItem("ERAPORT_RAPORT_META", JSON.stringify(meta));
-      renderRaportPreview();
+      if (isBatchMode) {
+        renderBatchRaportPreview();
+      } else {
+        renderRaportPreview();
+      }
     }
 
     function savePengaturanRaport() {
@@ -1015,7 +1041,7 @@
         const kode = `MADIN${j}_CK${idx + 1}`;
         ck.kode = kode;
         const isWajib = idx === 0;
-        const isPrintedInRaport = idx < 4; // Bahasa Arab (1) + maksimal 3 mapel Madin lainnya
+        const isPrintedInRaport = idx < 4;
         return `
           <div class="p-4 rounded-2xl ${isWajib ? "bg-amber-50/60 border-amber-300/80" : "bg-slate-50 border-slate-200/80"} border space-y-2 relative">
             <div class="flex items-center justify-between gap-2">
@@ -1125,7 +1151,6 @@
       const jenjang = getActiveMadinJenjang();
       const listCK = madinCKByJenjang[jenjang] || [];
       const kelas = document.getElementById("madin-kelas").value;
-      const mode = document.getElementById("madin-input-mode").value;
       const tbody = document.getElementById("tbody-madin");
 
       const listSiswa = students.filter(s => {
@@ -1140,20 +1165,9 @@
           ${listCK.map((ck, cIdx) => {
             const kode = `MADIN${jenjang}_CK${cIdx + 1}`;
             const curVal = (s.madin && s.madin[kode]) || "";
-            if (mode === "manual") {
-              return `
-                <td class="p-2.5">
-                  <input type="text" data-id="${s.id}" data-ck="${kode}" value="${curVal}" placeholder="Isi nilai angka (misal 85)..." class="madin-nilai-input w-full px-3 py-1.5 border border-slate-200 rounded-xl bg-slate-50/60 focus:bg-white text-xs font-medium focus:ring-2 focus:ring-teal-500 outline-none">
-                </td>
-              `;
-            }
             return `
               <td class="p-2.5">
-                <select data-id="${s.id}" data-ck="${kode}" class="madin-nilai-input w-full px-2.5 py-1.5 border border-slate-200 rounded-xl bg-slate-50/60 focus:bg-white text-xs font-medium focus:ring-2 focus:ring-teal-500 outline-none">
-                  ${PREDIKAT_OPTIONS.map(opt => `
-                    <option value="${opt}" ${opt === curVal ? "selected" : ""}>${opt || "- Kosong -"}</option>
-                  `).join("")}
-                </select>
+                <input type="text" data-id="${s.id}" data-ck="${kode}" value="${curVal}" placeholder="Isi nilai (misal 85)..." class="madin-nilai-input w-full px-3 py-1.5 border border-slate-200 rounded-xl bg-slate-50/60 focus:bg-white text-xs font-medium focus:ring-2 focus:ring-teal-500 outline-none">
               </td>
             `;
           }).join("")}
@@ -1203,7 +1217,17 @@
       alert("Semua nilai Madrasah Diniyah berhasil disimpan ke kolom NILAI_MADIN!");
     }
 
-    // ==================== CETAK RAPORT BY JENJANG, KELAS & NAMA ====================
+    // ==================== CETAK RAPORT BY JENJANG, KELAS & NAMA (SINGLE & EXPORT ALL) ====================
+    function getFilteredRaportStudents() {
+      const jenjang = document.getElementById("raport-jenjang").value;
+      const kelas = document.getElementById("raport-kelas").value;
+      return students.filter(s => {
+        const matchJ = jenjang === "ALL" || String(s.jenjang) === jenjang;
+        const matchK = kelas === "ALL" || s.kelas === kelas;
+        return matchJ && matchK;
+      });
+    }
+
     function populateRaportKelasFilter() {
       const jenjang = document.getElementById("raport-jenjang").value;
       const kelasSelect = document.getElementById("raport-kelas");
@@ -1226,25 +1250,75 @@
     }
 
     function filterRaportDropdown() {
-      const jenjang = document.getElementById("raport-jenjang").value;
-      const kelas = document.getElementById("raport-kelas").value;
+      const list = getFilteredRaportStudents();
       const select = document.getElementById("raport-select-siswa");
       const currentSiswaId = select.value;
 
-      const list = students.filter(s => {
-        const matchJ = jenjang === "ALL" || String(s.jenjang) === jenjang;
-        const matchK = kelas === "ALL" || s.kelas === kelas;
-        return matchJ && matchK;
-      });
+      document.getElementById("count-raport-kelas").innerText = list.length;
 
       select.innerHTML = `<option value="">-- Pilih Nama Siswa (${list.length} siswa) --</option>` +
         list.map(s => `<option value="${s.id}">${s.nama} (${s.kelas})</option>`).join("");
 
-      if (list.some(s => s.id === currentSiswaId)) {
+      if (isBatchMode) {
+        renderBatchRaportPreview();
+      } else if (list.some(s => s.id === currentSiswaId)) {
         select.value = currentSiswaId;
       } else {
         renderRaportPreview();
       }
+    }
+
+    function printSingleRaport() {
+      const id = document.getElementById("raport-select-siswa").value;
+      if (!id) {
+        alert("Pilih nama siswa terlebih dahulu untuk mencetak raport satuan.");
+        return;
+      }
+      isBatchMode = false;
+      document.getElementById("batch-banner").classList.add("hidden");
+      renderRaportPreview();
+      setTimeout(() => window.print(), 150);
+    }
+
+    function printAllClassRaport() {
+      const list = getFilteredRaportStudents();
+      if (list.length === 0) {
+        alert("Tidak ada siswa pada kelas/jenjang yang dipilih.");
+        return;
+      }
+      isBatchMode = true;
+      renderBatchRaportPreview();
+      setTimeout(() => window.print(), 250);
+    }
+
+    function exitBatchMode() {
+      isBatchMode = false;
+      document.getElementById("batch-banner").classList.add("hidden");
+      renderRaportPreview();
+    }
+
+    function renderBatchRaportPreview() {
+      const list = getFilteredRaportStudents();
+      const container = document.getElementById("raport-content");
+      const kelasVal = document.getElementById("raport-kelas").value;
+      const jenjangVal = document.getElementById("raport-jenjang").value;
+
+      const labelKelompok = kelasVal !== "ALL"
+        ? `Kelas ${kelasVal}`
+        : (jenjangVal !== "ALL" ? `Jenjang Kelas ${jenjangVal}` : "Semua Kelas");
+
+      document.getElementById("batch-banner").classList.remove("hidden");
+      document.getElementById("batch-count-label").innerText = list.length;
+      document.getElementById("batch-kelas-label").innerText = labelKelompok;
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-center py-20 text-slate-400">Tidak ada siswa ditemukan.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((s, idx) =>
+        buildRaportSheetHTML(s, idx < list.length - 1)
+      ).join("");
     }
 
     function generateNarasi(predikat, materi, ekstra = "") {
@@ -1318,20 +1392,7 @@
       return "Lulus";
     }
 
-    function renderRaportPreview() {
-      const id = document.getElementById("raport-select-siswa").value;
-      const container = document.getElementById("raport-content");
-      const s = students.find(x => x.id === id);
-
-      if (!s) {
-        container.innerHTML = `
-          <div class="text-center py-20 text-slate-400 flex flex-col items-center gap-3">
-            <img src="logo-sekolah.png" alt="Logo Sekolah" class="w-16 h-16 object-contain opacity-40 grayscale">
-            <p class="text-sm">Silakan pilih <strong>Kelas</strong> dan <strong>Nama Siswa</strong> pada menu di atas.</p>
-          </div>`;
-        return;
-      }
-
+    function buildRaportSheetHTML(s, addPageBreak = false) {
       const cp1Text = references.CP1?.deskripsi || "mempraktikkan gerakan dan bacaan shalat Dhuha serta shalat Dhuhur berjamaah secara tertib dan tumakninah sesuai rukun salat.";
       const cp2Text = references.CP2?.deskripsi || "melafalkan, membaca, dan membiasakan diri melantunkan Nadhoman, Surah Al-Waqi'ah, Surah Yasin, serta surat-surat pendek dalam Juz 30 dengan tartil.";
       const cp3Text = references.CP3?.deskripsi || "membaca Al-Qur'an secara bertahap dan konsisten dengan tartil serta menerapkan kaidah tajwid dan makharijul huruf secara benar.";
@@ -1349,7 +1410,6 @@
       const isGenap = String(s.semester).toUpperCase() === "GENAP";
       const nextKelas = getNextClass(s.kelas, s.jenjang);
 
-      // Ambil Bahasa Arab (wajib) + maksimal 3 mapel Madin lainnya sesuai jenjang (total 4 baris Madin)
       const jenjangSiswa = String(s.jenjang || "7");
       ensureBahasaArabWajib(jenjangSiswa);
       const daftarCKJenjang = (madinCKByJenjang[jenjangSiswa] || []).slice(0, 4);
@@ -1367,12 +1427,12 @@
       const madinSectionHTML = madinEntries.length > 0 ? `
         <tr class="bg-slate-100 font-bold">
           <td class="border border-black py-1 px-1.5"></td>
-          <td colspan="4" class="border border-black py-1 px-2 uppercase">MADRASAH DINIYAH (MADIN)</td>
+          <td colspan="4" class="border border-black py-1 px-2 uppercase tracking-wide">MADRASAH DINIYAH (MADIN)</td>
         </tr>
         ${madinEntries.map(m => `
           <tr>
             <td class="border border-black py-1 px-1.5 text-center">${m.no}.</td>
-            <td class="border border-black py-1 px-2">${m.judul}</td>
+            <td class="border border-black py-1 px-2 font-medium">${m.judul}</td>
             <td class="border border-black py-1 px-1 text-center font-bold">${m.kode}</td>
             <td class="border border-black py-1 px-1.5 text-center">${m.predikat}</td>
             <td class="border border-black py-1 px-2 leading-snug">${m.deskripsi}</td>
@@ -1380,29 +1440,26 @@
         `).join("")}
       ` : "";
 
-      container.innerHTML = `
-        <div class="font-kop text-black">
+      return `
+        <div class="font-kop text-black raport-sheet ${addPageBreak ? "page-break mb-12 pb-10 border-b-2 border-dashed border-slate-300" : ""}">
           <!-- KOP RAPORT -->
-          <div class="border-b-[3px] border-black pb-2 mb-2.5">
+          <div class="border-b-[3px] border-black pb-1.5 mb-2">
             <div class="flex items-center justify-center gap-4 px-2">
               <div class="w-[60px] shrink-0 flex justify-center">
                 <img src="${LOGO_BANYUWANGI}" alt="Logo Banyuwangi" class="h-[60px] w-auto object-contain" onerror="this.style.visibility='hidden'">
               </div>
               <div class="text-center text-black leading-tight">
-                <p class="text-[12.5px] font-bold uppercase tracking-wide">
+                <p class="text-[13px] font-bold uppercase tracking-wide">
                   PEMERINTAH KABUPATEN BANYUWANGI
                 </p>
-                <h2 class="text-[16.5px] font-extrabold uppercase tracking-tight leading-tight mt-0.5">
+                <h2 class="text-[17.5px] font-extrabold uppercase tracking-tight leading-tight mt-0.5">
                   SMP NEGERI MANBA'UL FALAH SINGOJURUH
                 </h2>
                 <p class="text-[10.5px] mt-0.5">
                   Jl. KH. Rofi’i Ma’shum No. 25 Kemiri – Singojuruh
                 </p>
                 <p class="text-[10.5px]">
-                  NPSN : 20525685 &nbsp;&nbsp;NSS : 201052514181
-                </p>
-                <p class="text-[10.5px]">
-                  e-mail : smpmanbaulfalah@gmail.com
+                  NPSN : 20525685 &nbsp;&nbsp;NSS : 201052514181 &nbsp;|&nbsp; e-mail : smpmanbaulfalah@gmail.com
                 </p>
               </div>
               <div class="w-[60px] shrink-0 flex justify-center">
@@ -1413,20 +1470,20 @@
 
           <!-- JUDUL LAPORAN -->
           <div class="text-center mb-2">
-            <h3 class="text-[12px] font-bold uppercase leading-snug">
+            <h3 class="text-[12.5px] font-bold uppercase leading-snug">
               LAPORAN HASIL BELAJAR SISWA MADRASAH DINIYAH & PROGRAM KOKURIKULER<br>
               SEMESTER ${String(s.semester || "GANJIL").toUpperCase()} TAHUN PELAJARAN ${s.tapel}
             </h3>
           </div>
 
           <!-- TABEL IDENTITAS SISWA -->
-          <table class="w-full border-collapse border border-black text-[10px] mb-2 text-center">
+          <table class="w-full border-collapse border border-black text-[11px] mb-2 text-center">
             <thead>
               <tr class="bg-slate-200 font-bold">
                 <th class="border border-black py-1 px-2 w-10">No</th>
                 <th class="border border-black py-1 px-2.5 text-left">Nama Lengkap Siswa</th>
                 <th class="border border-black py-1 px-2 w-12">L/P</th>
-                <th class="border border-black py-1 px-2 w-40">ID Siswa</th>
+                <th class="border border-black py-1 px-2 w-44">ID Siswa</th>
                 <th class="border border-black py-1 px-2 w-24">Kelas</th>
               </tr>
             </thead>
@@ -1441,12 +1498,12 @@
             </tbody>
           </table>
 
-          <!-- TABEL CAPAIAN MADIN (ATAS) & KOKURIKULER KEAGAMAAN (BAWAH) TANPA KOLOM TARGET -->
-          <table class="w-full border-collapse border border-black text-[10px] mb-2.5">
+          <!-- TABEL CAPAIAN MADIN (ATAS) & KOKURIKULER KEAGAMAAN (BAWAH) -->
+          <table class="w-full border-collapse border border-black text-[11px] mb-3">
             <thead>
               <tr class="bg-slate-200 font-bold text-center">
-                <th rowspan="2" class="border border-black py-1 px-1.5 w-9">No</th>
-                <th rowspan="2" class="border border-black py-1 px-2 w-48">Aspek / Kegiatan</th>
+                <th rowspan="2" class="border border-black py-1 px-1.5 w-8">No</th>
+                <th rowspan="2" class="border border-black py-1 px-2 w-44">Aspek / Kegiatan</th>
                 <th colspan="2" class="border border-black py-0.5 px-1.5">Capaian</th>
                 <th rowspan="2" class="border border-black py-1 px-2">Deskripsi Kemajuan Belajar</th>
               </tr>
@@ -1462,32 +1519,32 @@
               <!-- POSISI 2: KOKURIKULER KEAGAMAAN DI BAWAH -->
               <tr class="bg-slate-100 font-bold">
                 <td class="border border-black py-1 px-1.5"></td>
-                <td colspan="4" class="border border-black py-1 px-2 uppercase">KOKURIKULER KEAGAMAAN</td>
+                <td colspan="4" class="border border-black py-1 px-2 uppercase tracking-wide">KOKURIKULER KEAGAMAAN</td>
               </tr>
               <tr>
                 <td class="border border-black py-1 px-1.5 text-center">1.</td>
-                <td class="border border-black py-1 px-2">Pembiasaan Sholat Dhuha & Dhuhur Berjamaah</td>
+                <td class="border border-black py-1 px-2 font-medium">Pembiasaan Sholat Dhuha & Dhuhur Berjamaah</td>
                 <td class="border border-black py-1 px-1 text-center font-bold">${getPredikatCode(s.ck1)}</td>
                 <td class="border border-black py-1 px-1.5 text-center">${s.ck1 || "-"}</td>
                 <td class="border border-black py-1 px-2 leading-snug">${generateNarasi(s.ck1, cp1Text)}</td>
               </tr>
               <tr>
                 <td class="border border-black py-1 px-1.5 text-center">2.</td>
-                <td class="border border-black py-1 px-2">Membaca Surat-Surat Pilihan & Nadhoman</td>
+                <td class="border border-black py-1 px-2 font-medium">Membaca Surat-Surat Pilihan & Nadhoman</td>
                 <td class="border border-black py-1 px-1 text-center font-bold">${getPredikatCode(s.ck2)}</td>
                 <td class="border border-black py-1 px-1.5 text-center">${s.ck2 || "-"}</td>
                 <td class="border border-black py-1 px-2 leading-snug">${generateNarasi(s.ck2, cp2Text)}</td>
               </tr>
               <tr>
                 <td class="border border-black py-1 px-1.5 text-center">3.</td>
-                <td class="border border-black py-1 px-2">Tilawah / Membaca Al-Qur'an</td>
+                <td class="border border-black py-1 px-2 font-medium">Tilawah / Membaca Al-Qur'an</td>
                 <td class="border border-black py-1 px-1 text-center font-bold">${getPredikatCode(s.ck3)}</td>
                 <td class="border border-black py-1 px-1.5 text-center">${s.ck3 || "-"}</td>
                 <td class="border border-black py-1 px-2 leading-snug">${generateNarasi(s.ck3, cp3Text, ekstraQuran)}</td>
               </tr>
               <tr>
                 <td class="border border-black py-1 px-1.5 text-center">4.</td>
-                <td class="border border-black py-1 px-2">Tutor Sebaya / Bacaan Iqro</td>
+                <td class="border border-black py-1 px-2 font-medium">Tutor Sebaya / Bacaan Iqro</td>
                 <td class="border border-black py-1 px-1 text-center font-bold">${getPredikatCode(s.ck4)}</td>
                 <td class="border border-black py-1 px-1.5 text-center">${s.ck4 || "-"}</td>
                 <td class="border border-black py-1 px-2 leading-snug">${generateNarasi(s.ck4, cp4Text)}</td>
@@ -1513,29 +1570,34 @@
             </tbody>
           </table>
 
-          <!-- PENETAPAN & TANDA TANGAN (KOMPAK 1 LEMBAR) -->
-          <div class="grid grid-cols-3 gap-4 text-[10px] mt-2.5">
-            <div class="text-center pt-3.5">
-              <p>Orang Tua/Wali,</p>
-              <div class="h-11"></div>
-              <p class="font-bold underline">( .................................... )</p>
-            </div>
-
-            <div class="text-center pt-3.5">
-              <p>Wali Kelas,</p>
-              <div class="h-11"></div>
-              <p class="font-bold underline">${s.wali_kelas || "...................................."}</p>
-              <p>${nipWalas}</p>
-            </div>
-
-            <div>
-              <div class="text-center mb-1 leading-tight">
-                <p>Ditetapkan di : ${tglRaport}</p>
+          <!-- PENETAPAN & TANDA TANGAN (1 LEMBAR UTUH & SEJAJAR LURUS) -->
+          <div class="text-[11px] leading-snug">
+            <div class="grid grid-cols-3 gap-4 mb-0.5">
+              <div></div>
+              <div></div>
+              <div class="text-center">
+                <p class="whitespace-nowrap">Ditetapkan di : ${tglRaport}</p>
                 ${isGenap ? `
                   <p>Dinyatakan : <strong>Naik / <span class="line-through">Tidak Naik</span> ke kelas ${nextKelas}</strong></p>
                 ` : ``}
               </div>
-              <div class="text-center">
+            </div>
+
+            <div class="grid grid-cols-3 gap-4 text-center">
+              <div>
+                <p>Orang Tua/Wali,</p>
+                <div class="h-11"></div>
+                <p class="font-bold underline">( ........................................ )</p>
+              </div>
+
+              <div>
+                <p>Wali Kelas,</p>
+                <div class="h-11"></div>
+                <p class="font-bold underline">${s.wali_kelas || "........................................"}</p>
+                <p>${nipWalas}</p>
+              </div>
+
+              <div>
                 <p>Kepala Sekolah,</p>
                 <div class="h-11"></div>
                 <p class="font-bold underline">${kepsek}</p>
@@ -1545,6 +1607,26 @@
           </div>
         </div>
       `;
+    }
+
+    function renderRaportPreview() {
+      isBatchMode = false;
+      document.getElementById("batch-banner").classList.add("hidden");
+
+      const id = document.getElementById("raport-select-siswa").value;
+      const container = document.getElementById("raport-content");
+      const s = students.find(x => x.id === id);
+
+      if (!s) {
+        container.innerHTML = `
+          <div class="text-center py-20 text-slate-400 flex flex-col items-center gap-3">
+            <img src="logo-sekolah.png" alt="Logo Sekolah" class="w-16 h-16 object-contain opacity-40 grayscale">
+            <p class="text-sm">Silakan pilih <strong>Kelas</strong> dan <strong>Nama Siswa</strong> pada menu di atas, atau klik <strong>Export PDF All Kelas</strong>.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = buildRaportSheetHTML(s, false);
     }
   </script>
 </body>
